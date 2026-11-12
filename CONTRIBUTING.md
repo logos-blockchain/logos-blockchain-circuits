@@ -80,6 +80,8 @@ CI checks that they match.
 - `.pre-commit-config.yaml` (hook `rev`), except `taplo`, which is pinned in `hooks/taplo.sh` (`VERSION`)
 - `.github/workflows/lint.yml` (`cargo install --version`)
 
+`snarkjs`, which generates the proving keys in CI, is pinned with its dependencies by `.github/resources/proving-keys/package-lock.json`. To change its version, edit `package.json` in the same directory and run `npm install --package-lock-only --ignore-scripts` there.
+
 ---
 
 ## Building
@@ -198,8 +200,10 @@ These steps apply to every kind of release.
    > [!NOTE]
    > Release candidates and dev releases are marked as pre-releases.
 
-4. CI commits the bundle hashes in `circuits_nix_hashes.json` to the tag's branch, then moves the tag onto that commit.
-   The flake reads this file to download the release.
+4. CI commits the bundle hashes in `rust/logos-blockchain-circuits-build/circuits_nix_hashes.json` to the tag's
+   branch, then moves the tag onto that commit.
+   The flake reads this file to download the release, and the Rust crates' `prebuilt` feature checks its downloads
+   against it.
    Don't edit it by hand.
 
    > [!NOTE]
@@ -240,7 +244,7 @@ When you sync (merge or rebase) with `main`:
 
 - `rust/Cargo.toml`: update the dev version to use `main`'s version as its base, and restart `<n>` at 1.
   E.g., if `main` is at `0.8.0-rc.3`, `0.8.0-rc.2+putxos.3` becomes `0.8.0-rc.3+putxos.1`.
-- `circuits_nix_hashes.json`: keep the entries from both sides.
+- `rust/logos-blockchain-circuits-build/circuits_nix_hashes.json`: keep the entries from both sides.
 
 #### Merging
 
@@ -276,5 +280,7 @@ logos-blockchain-circuits-{version}-{os}-{arch}/
 ├── verifier[.exe]
 └── VERSION
 ```
+
+Each release also carries a `SHA256SUMS` file with the SHA-256 of every bundle, and a build provenance attestation for each bundle. Check a downloaded bundle with `gh attestation verify <bundle> --repo logos-blockchain/logos-blockchain-circuits`.
 
 The proving keys are generated using the Hermez Powers of Tau ceremony — see [docs/build-pipeline.md § Step 2](docs/build-pipeline.md#step-2--proving-key-generation).
