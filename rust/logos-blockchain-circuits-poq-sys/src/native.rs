@@ -3,19 +3,22 @@ use std::path::Path;
 use lbc_common::string::path_as_null_terminated_string;
 use lbc_types::{
     ffi,
-    native::{Error, Witness},
+    native::{CircuitWitnessInput, Error, Witness},
 };
 
 use crate::ffi::{poq_generate_witness, poq_generate_witness_from_files};
 
 lbc_common::circuit_artifacts!("poq");
 
-pub struct PoqDat;
-impl<'dat> lbc_types::CircuitDat<'dat> for PoqDat {
-    const DAT: &'dat [u8] = artifacts::CIRCUIT_DAT;
-}
+pub struct PoqCircuit;
+pub type PoqWitnessInput<'dat> = CircuitWitnessInput<'dat, PoqCircuit>;
 
-pub type PoqWitnessInput<'dat> = lbc_types::CircuitWitnessInput<'dat, PoqDat>;
+#[cfg(feature = "embedded")]
+// SAFETY: `CIRCUIT` is this circuit's data, from the bundle that the crate is
+// built with.
+unsafe impl<'dat> lbc_types::native::EmbeddedCircuit<'dat> for PoqCircuit {
+    const DAT: &'dat [u8] = artifacts::CIRCUIT;
+}
 
 pub fn generate_witness(input: &PoqWitnessInput) -> Result<Witness, Error> {
     let ffi_input_guard = input.as_ffi();
@@ -23,8 +26,9 @@ pub fn generate_witness(input: &PoqWitnessInput) -> Result<Witness, Error> {
 
     let mut ffi_output_bytes = ffi::Bytes::null();
 
-    // SAFETY: ffi_input is a valid pointer and ffi_output_bytes is a locally
-    // initialized null Bytes.
+    // SAFETY: ffi_input is a valid pointer to this circuit's data, as
+    // `CircuitWitnessInput` requires, and ffi_output_bytes is a locally initialized
+    // null Bytes.
     let status =
         unsafe { poq_generate_witness(std::ptr::from_ref(ffi_input), &raw mut ffi_output_bytes) };
 
@@ -45,7 +49,7 @@ pub fn generate_witness_from_files(dat: &Path, inputs: &Path, output: &Path) -> 
 #[cfg(any(test, feature = "test-inputs"))]
 pub const SAMPLE_INPUTS: &str = include_str!("../sample.input.json");
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded"))]
 mod tests {
     use std::{path::PathBuf, sync::LazyLock};
 
@@ -55,13 +59,13 @@ mod tests {
 
     #[test]
     fn test_generate_witness_invalid_json_returns_err() {
-        let input = PoqWitnessInput::new("{".to_owned()).unwrap();
+        let input = PoqWitnessInput::embedded("{".to_owned()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
     #[test]
     fn test_generate_witness_missing_inputs_returns_err() {
-        let input = PoqWitnessInput::new("{}".to_owned()).unwrap();
+        let input = PoqWitnessInput::embedded("{}".to_owned()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -69,7 +73,7 @@ mod tests {
     fn test_generate_witness_constraint_violation_returns_err() {
         let mut inputs: serde_json::Value = serde_json::from_str(SAMPLE_INPUTS).unwrap();
         inputs["core_path_selectors"][0] = serde_json::json!("2");
-        let input = PoqWitnessInput::new(serde_json::to_string(&inputs).unwrap()).unwrap();
+        let input = PoqWitnessInput::embedded(serde_json::to_string(&inputs).unwrap()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -81,13 +85,15 @@ mod tests {
         let mut before_window = inputs.clone();
         before_window["pol_window_first_slot"] = serde_json::json!((slot + 1).to_string());
         before_window["pol_window_last_slot"] = serde_json::json!((slot + 2).to_string());
-        let input = PoqWitnessInput::new(serde_json::to_string(&before_window).unwrap()).unwrap();
+        let input =
+            PoqWitnessInput::embedded(serde_json::to_string(&before_window).unwrap()).unwrap();
         assert!(generate_witness(&input).is_err());
 
         let mut after_window = inputs;
         after_window["pol_window_first_slot"] = serde_json::json!((slot - 2).to_string());
         after_window["pol_window_last_slot"] = serde_json::json!((slot - 1).to_string());
-        let input = PoqWitnessInput::new(serde_json::to_string(&after_window).unwrap()).unwrap();
+        let input =
+            PoqWitnessInput::embedded(serde_json::to_string(&after_window).unwrap()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -102,7 +108,7 @@ mod tests {
         generate_witness_from_files(&dat, inputs.path(), &witness_output_path)
             .expect("generate_witness_from_files failed.");
 
-        let input = PoqWitnessInput::new(SAMPLE_INPUTS.to_owned())
+        let input = PoqWitnessInput::embedded(SAMPLE_INPUTS.to_owned())
             .expect("Failed to construct the input for the witness generator.");
         let output = generate_witness(&input).expect("generate_witness failed.");
 
@@ -113,5 +119,19 @@ mod tests {
             )
         });
         assert_eq!(output.as_ref().iter().as_slice(), expected.as_slice());
+    }
+}
+
+#[cfg(all(test, feature = "paths"))]
+mod paths_tests {
+    use super::{PoqWitnessInput, SAMPLE_INPUTS, artifacts, generate_witness};
+
+    #[test]
+    fn test_generate_witness_with_dat_from_path() {
+        let dat = std::fs::read(&*artifacts::CIRCUIT_PATH).unwrap();
+        // SAFETY: `CIRCUIT_PATH` is this circuit's data, from the bundle that the crate
+        // is built with.
+        let input = unsafe { PoqWitnessInput::new(&dat, SAMPLE_INPUTS.to_owned()) }.unwrap();
+        assert!(generate_witness(&input).is_ok());
     }
 }
