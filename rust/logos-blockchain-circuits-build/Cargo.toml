@@ -10,14 +10,17 @@ repository.workspace = true
 version.workspace    = true
 
 [features]
-prebuilt = ["dep:dirs", "dep:fd-lock", "dep:flate2", "dep:tar", "dep:ureq"]
+prebuilt = ["dep:base64", "dep:dirs", "dep:fd-lock", "dep:flate2", "dep:serde_json", "dep:sha2", "dep:tar", "dep:ureq"]
 
 [lints]
 workspace = true
 
 [dependencies]
-dirs    = { optional = true, workspace = true }
-fd-lock = { optional = true, workspace = true }
-flate2  = { optional = true, workspace = true }
-tar     = { optional = true, workspace = true }
-ureq    = { optional = true, workspace = true }
+base64     = { optional = true, workspace = true }
+dirs       = { optional = true, workspace = true }
+fd-lock    = { optional = true, workspace = true }
+flate2     = { optional = true, workspace = true }
+serde_json = { optional = true, workspace = true }
+sha2       = { optional = true, workspace = true }
+tar        = { optional = true, workspace = true }
+ureq       = { optional = true, workspace = true }
