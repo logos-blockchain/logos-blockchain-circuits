@@ -99,19 +99,22 @@ fn main() -> Result<Witness, Error> {
 ### File-based witness generation
 
 ```rust
-use lbc_poq_sys::native::generate_witness_from_files;
+use lbc_poq_sys::native::{artifacts, generate_witness_from_files};
 use lbc_types::native::Error;
 use std::path::Path;
 
 fn main() -> Result<(), Error> {
     generate_witness_from_files(
-        Path::new("/path/to/witness_generator"),  // Extensionless .dat file
+        &artifacts::CIRCUIT_DAT_PATH.with_extension(""),  // The .dat file, without its extension
         Path::new("poq_input.json"),
         Path::new("output.wtns"),
     )?;
     Ok(())
 }
 ```
+
+The `.dat` file must hold `artifacts::CIRCUIT_DAT`, the data that the witness generator was built with.
+`generate_witness_from_files` returns an error for any other file.
 
 The other circuits follow the same pattern under `lbc_poc_sys`, `lbc_pol_sys` and `lbc_signature_sys`.
 
