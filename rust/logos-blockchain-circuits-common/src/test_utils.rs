@@ -9,3 +9,11 @@ pub fn temp_file(contents: &str) -> tempfile::NamedTempFile {
         .expect("Failed to write the temp file.");
     file
 }
+
+/// Returns a temp directory.
+/// The directory and its contents are deleted when the returned value is
+/// dropped.
+#[must_use]
+pub fn temp_dir() -> tempfile::TempDir {
+    tempfile::tempdir().expect("Failed to create the temp directory.")
+}

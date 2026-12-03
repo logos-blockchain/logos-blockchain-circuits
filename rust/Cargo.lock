@@ -263,6 +263,7 @@ dependencies = [
 name = "logos-blockchain-circuits-common"
 version = "0.8.0-rc.2"
 dependencies = [
+ "bytes",
  "logos-blockchain-circuits-types",
  "tempfile",
 ]
