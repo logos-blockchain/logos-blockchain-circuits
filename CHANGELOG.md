@@ -40,6 +40,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `program` and `data` (PoL) and `pol_note_program` and `pol_note_data` (PoQ) are removed, and the input generators and
   sample inputs follow. The public signals do not change.
   **Breaking**: the note commitments, the nullifiers and the verification keys change.
+- **Transfer**: the circuit derives the output nonces, so that no two notes share a commitment (RFC-588). The private
+  input `outputs_nonce` is replaced with `nonce_randomness`, and the nonce of output `i` is `zkhash(seed, i)` in
+  compression mode, where `seed = zkhash(NONCE_SEED_V1, inputs[0..3], nonce_randomness)` hashes the input nullifiers.
+  The input generator and sample inputs follow. The public signals do not change.
+  **Breaking**: the verification key changes. The prover must pass `nonce_randomness` instead of the output nonces,
+  and derive the output nonces the same way to give each receiver its own.
+- **PoL**: the circuit derives the nonce of the leader reward note from the slot, so that no two reward notes share a
+  commitment (RFC-588). The private input `reward_nonce` is replaced with `reward_randomness`, and the reward nonce is
+  `zkhash(REWARD_NONCE_V1, sl, reward_randomness)`. The input generator and sample inputs follow. The public signals
+  do not change.
+  **Breaking**: the verification key changes. The prover must pass `reward_randomness` instead of `reward_nonce`.
 
 ### Removed
 

@@ -152,7 +152,7 @@ template proof_of_leadership(depth_merkle_tree){
     signal input cm_root_latest;            // latest commitment MMR root of the set
     signal input set_latest_path[depth_merkle_tree];       // path of the leaf of the set to eligible_latest
     signal input reward_public_key;         // public key of the note of the leader reward, free of the winning note
-    signal input reward_nonce;              // nonce of the note of the leader reward, free choice of the leader
+    signal input reward_randomness;         // private randomness of the leader reward nonce
 
 
     // Verify the note is winning the lottery
@@ -243,12 +243,19 @@ template proof_of_leadership(depth_merkle_tree){
     derive_entropy.inp[3] <== staking_sk;
     entropy_contribution <== derive_entropy.out;
 
+    // Derive the reward nonce
+    component reward_nonce = Poseidon2_hash(3);
+    component dst_reward_nonce = REWARD_NONCE_V1();
+    reward_nonce.inp[0] <== dst_reward_nonce.out;
+    reward_nonce.inp[1] <== sl;
+    reward_nonce.inp[2] <== reward_randomness;
+
 
     // Derive the commitment of the note of the leader reward, with the reward public key as both its keys
     component reward_cm = derive_note_commitment();
     reward_cm.public_key <== reward_public_key;
     reward_cm.stake_public_key <== reward_public_key;
-    reward_cm.nonce <== reward_nonce;
+    reward_cm.nonce <== reward_nonce.out;
     reward_cm.value <== reward_value;
     reward_commitment <== reward_cm.out;
 

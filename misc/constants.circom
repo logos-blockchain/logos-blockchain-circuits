@@ -74,3 +74,15 @@ template NULLIFIER_IMT_LEAF_V1(){
     signal output out;
     out <== 72106678126369435953119723346337253106302222882126;
 }
+
+// int.from_bytes(b"NONCE_SEED_V1", byteorder="little") = 3908910844395193225150186016590
+template NONCE_SEED_V1(){
+    signal output out;
+    out <== 3908910844395193225150186016590;
+}
+
+// int.from_bytes(b"REWARD_NONCE_V1", byteorder="little") = 256174381405392967679268300334253394
+template REWARD_NONCE_V1(){
+    signal output out;
+    out <== 256174381405392967679268300334253394;
+}
