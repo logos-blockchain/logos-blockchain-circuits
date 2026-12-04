@@ -19,8 +19,8 @@ template zkTransfer(maxInput, maxOutput, depth_merkle_tree){
     // notes outputs
     signal input outputs_pk[maxOutput];
     signal input outputs_stake_pk[maxOutput];
-    signal input outputs_nonce[maxOutput];
     signal input outputs_value[maxOutput];
+    signal input nonce_randomness;
 
     // outputs
     signal output inputs[maxInput];
@@ -97,6 +97,25 @@ template zkTransfer(maxInput, maxOutput, depth_merkle_tree){
         inputs_active[i] * (merkle_root[i].root - tx_cm_root) === 0;
     }
 
+
+    // Derive the nonce seed
+    component nonce_seed = Poseidon2_hash(maxInput + 2);
+    component seed_dst = NONCE_SEED_V1();
+    nonce_seed.inp[0] <== seed_dst.out;
+    for(var i = 0; i < maxInput; i++){
+        nonce_seed.inp[i+1] <== inputs[i];
+    }
+    nonce_seed.inp[maxInput+1] <== nonce_randomness;
+
+    // Derive each output nonce
+    component outputs_nonce[maxOutput];
+    for(var i = 0; i < maxOutput; i++){
+        outputs_nonce[i] = Compression();
+        outputs_nonce[i].inp[0] <== nonce_seed.out;
+        outputs_nonce[i].inp[1] <== i;
+    }
+
+
     // Each output flag is boolean, each active output commitment is derived from the value, the nonce, the public key and the staking key,
     // and each inactive output has value 0.
     component outputs_cm[maxOutput];
@@ -105,7 +124,7 @@ template zkTransfer(maxInput, maxOutput, depth_merkle_tree){
         outputs_cm[i] = derive_note_commitment();
         outputs_cm[i].public_key <== outputs_pk[i];
         outputs_cm[i].stake_public_key <== outputs_stake_pk[i];
-        outputs_cm[i].nonce <== outputs_nonce[i];
+        outputs_cm[i].nonce <== outputs_nonce[i].out;
         outputs_cm[i].value <== outputs_value[i];
 
         (1 - outputs_active[i]) * outputs_value[i] === 0;

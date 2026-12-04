@@ -75,5 +75,11 @@
         "aarch64-linux": "sha256-zjX60oIO8e2b2+05H70fOzZ8Kda6aG2fGUiAoxjfv48=",
         "x86_64-linux": "sha256-uNuYEJHlpaEz49i9p3Dfw1wWmiJHwrA2bVbb6iCwJbM=",
         "x86_64-windows": "sha256-ztU0Axy04zMhpBQGiRzZz08r1KrvlMdLcK9JETkltfI="
+    },
+    "0.8.0-rc.1+putxos.3": {
+        "aarch64-darwin": "sha256-xLjdx9lZnMcqBOifCCF7eSa3z0o5krJu+vCUTy65uFU=",
+        "aarch64-linux": "sha256-vBQJL2YIYr6cLtkCSLmw6QxMB5jIbRZheKDyu/uk8tw=",
+        "x86_64-linux": "sha256-w2ySY6Az682fgL0lDbzKxfN1T6BQDdDQJg/BKG4xPNE=",
+        "x86_64-windows": "sha256-77k6ZzXg63nv7Mb/MBLviq9eer9okkM7eSUrNBzcnZE="
     }
 }

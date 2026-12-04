@@ -311,7 +311,9 @@ for i in range(40):
 
 # the note of the leader reward, committed to by the public reward_commitment output
 reward_value = F(randrange(0,2**64,1))
-reward_nonce = F(randrange(0,p,1))
+reward_randomness = F(randrange(0,p,1))
+# int.from_bytes(b"REWARD_NONCE_V1", byteorder="little") = 256174381405392967679268300334253394
+reward_nonce = poseidon2_hash([F(256174381405392967679268300334253394),F(slot_number),reward_randomness])
 reward_public_key = Compression([F(4605003),F(randrange(0,p,1))])
 reward_commitment = poseidon2_hash([F(232989244870034910891854),reward_value,reward_nonce,reward_public_key,reward_public_key])
 
@@ -342,7 +344,7 @@ inp = {
   "cm_root_latest":             str(cm_root_latest),
   "set_latest_path":            [str(x) for x in set_latest_nodes],
   "reward_public_key":          str(reward_public_key),
-  "reward_nonce":               str(reward_nonce)
+  "reward_randomness":          str(reward_randomness)
 }
 
 import json

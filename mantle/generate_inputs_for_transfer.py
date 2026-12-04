@@ -257,7 +257,10 @@ inputs_path += [[F(randrange(0,p,1)) for d in range(40)] for i in range(maxInput
 outputs_pk = [F(randrange(0,p,1)) for i in range(maxOutputs)]
 # a wallet gives an output the public key of its recipient as staking key
 outputs_stake_pk = [outputs_pk[i] for i in range(maxOutputs)]
-outputs_nonce = [F(randrange(0,p,1)) for i in range(maxOutputs)]
+nonce_randomness = F(randrange(0,p,1))
+# int.from_bytes(b"NONCE_SEED_V1", byteorder="little") = 3908910844395193225150186016590
+nonce_seed = poseidon2_hash([F(3908910844395193225150186016590)] + inputs_nf + [nonce_randomness])
+outputs_nonce = [Compression([nonce_seed, F(i)]) for i in range(maxOutputs)]
 total_input_value = sum(inputs_value)
 outputs_value = [F((int(total_input_value) - 50) // maxOutputs) for i in range(maxOutputs)]
 outputs_active = [F(1) for i in range(maxOutputs)]
@@ -274,8 +277,8 @@ inp = {
   "inputs_path":                [[str(x) for x in inputs_path[i]] for i in range(maxInputs)],
   "outputs_pk":                 [str(x) for x in outputs_pk],
   "outputs_stake_pk":           [str(x) for x in outputs_stake_pk],
-  "outputs_nonce":              [str(x) for x in outputs_nonce],
   "outputs_value":              [str(x) for x in outputs_value],
+  "nonce_randomness":           str(nonce_randomness),
   "inputs_active":              [str(x) for x in inputs_active],
   "outputs_active":             [str(x) for x in outputs_active],
   "tx_cm_root":                 str(tx_cm_root),
