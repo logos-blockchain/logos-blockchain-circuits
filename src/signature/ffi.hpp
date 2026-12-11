@@ -19,13 +19,22 @@ extern "C" {
 ///
 /// On success, returns a `Status` with `StatusCode_Ok` and writes the witness to the specified output file.
 /// On failure, returns a `Status` with an appropriate error code.
+///
+/// # Safety
+///
+/// The circom-generated entry point doesn't validate the files. The behaviour is undefined, typically a crash of the
+/// process, if:
+///
+/// - The .dat file isn't this circuit's own, e.g. if it's empty or truncated.
+/// - `output` can't be opened for writing, e.g. if its directory doesn't exist.
 Status signature_generate_witness_from_files(const char* dat, const char* inputs, const char* output);
 
 /// Generates a witness from in-memory buffers.
 ///
 /// # Parameters
 ///
-/// - `input`: The `WitnessInput` struct containing the circuit information.
+/// - `input`: The `WitnessInput` struct containing the circuit information. `input->dat` must hold this circuit's own
+///   .dat file: any other data, e.g. a truncated file, is undefined behaviour.
 /// - `output`: Pointer to a `Bytes` struct that will be populated with the generated witness bytes.
 ///
 /// # Returns

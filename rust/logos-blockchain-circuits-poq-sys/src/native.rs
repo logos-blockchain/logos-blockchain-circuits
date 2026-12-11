@@ -1,12 +1,11 @@
 use std::path::Path;
 
-use lbc_common::string::path_as_null_terminated_string;
 use lbc_types::{
     ffi,
     native::{Error, Witness},
 };
 
-use crate::ffi::{poq_generate_witness, poq_generate_witness_from_files};
+use crate::ffi::poq_generate_witness;
 
 lbc_common::circuit_artifacts!("poq");
 
@@ -31,15 +30,21 @@ pub fn generate_witness(input: &PoqWitnessInput) -> Result<Witness, Error> {
     status.try_into().map(|()| Witness::from(ffi_output_bytes))
 }
 
+/// Generates a witness from the JSON file `inputs`, and writes it to `output`.
+///
+/// `dat` is the path of the circuit's `.dat` file without its extension, e.g.
+/// [`artifacts::CIRCUIT_DAT_PATH`] without `.dat`. The file must hold
+/// [`artifacts::CIRCUIT_DAT`], the data that the witness generator was built
+/// with, or the function returns [`Error::InvalidInput`].
+///
+/// `output` is written only if the witness is generated.
 pub fn generate_witness_from_files(dat: &Path, inputs: &Path, output: &Path) -> Result<(), Error> {
-    let c_dat = path_as_null_terminated_string(dat)?;
-    let c_inputs = path_as_null_terminated_string(inputs)?;
-    let c_output = path_as_null_terminated_string(output)?;
-
-    // SAFETY: c_dat, c_inputs, and c_output are valid null-terminated C strings for
-    // the duration of the call.
-    unsafe { poq_generate_witness_from_files(c_dat.as_ptr(), c_inputs.as_ptr(), c_output.as_ptr()) }
-        .try_into()
+    lbc_common::witness_files::generate_witness_from_files::<PoqDat>(
+        dat,
+        inputs,
+        output,
+        generate_witness,
+    )
 }
 
 #[cfg(any(test, feature = "test-inputs"))]
@@ -49,7 +54,9 @@ pub const SAMPLE_INPUTS: &str = include_str!("../sample.input.json");
 mod tests {
     use std::{path::PathBuf, sync::LazyLock};
 
-    use super::{PoqWitnessInput, SAMPLE_INPUTS, generate_witness, generate_witness_from_files};
+    use super::{
+        Error, PoqWitnessInput, SAMPLE_INPUTS, generate_witness, generate_witness_from_files,
+    };
 
     static LIB_DIR: LazyLock<PathBuf> = LazyLock::new(|| lbc_common::lbc_root_dir!().join("poq"));
 
@@ -95,5 +102,30 @@ mod tests {
             )
         });
         assert_eq!(output.as_ref().iter().as_slice(), expected.as_slice());
+    }
+
+    #[test]
+    fn test_generate_witness_from_files_empty_dat_returns_err() {
+        let dir = lbc_common::test_utils::temp_dir();
+        let dat = dir.path().join("witness_generator");
+        std::fs::write(dat.with_extension("dat"), []).unwrap();
+        let inputs = lbc_common::test_utils::temp_file(SAMPLE_INPUTS);
+        let output = dir.path().join("witness.wtns");
+
+        let result = generate_witness_from_files(&dat, inputs.path(), &output);
+        assert!(matches!(result, Err(Error::InvalidInput(_))), "{result:?}");
+        assert!(!output.exists());
+    }
+
+    #[test]
+    fn test_generate_witness_from_files_unwritable_output_returns_err() {
+        let dir = lbc_common::test_utils::temp_dir();
+        let inputs = lbc_common::test_utils::temp_file(SAMPLE_INPUTS);
+        // The output's directory doesn't exist, so the output can't be created.
+        let output = dir.path().join("missing").join("witness.wtns");
+
+        let result =
+            generate_witness_from_files(&LIB_DIR.join("witness_generator"), inputs.path(), &output);
+        assert!(matches!(result, Err(Error::Other(_))), "{result:?}");
     }
 }

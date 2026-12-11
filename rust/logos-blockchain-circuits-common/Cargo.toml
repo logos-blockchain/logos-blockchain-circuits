@@ -18,3 +18,7 @@ workspace = true
 [dependencies]
 lbc-types = { workspace = true }
 tempfile  = { optional = true, workspace = true }
+
+[dev-dependencies]
+bytes    = { workspace = true }
+tempfile = { workspace = true }

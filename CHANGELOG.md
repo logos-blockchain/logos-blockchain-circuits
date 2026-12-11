@@ -33,6 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - **Witness generation**: no longer leaks memory.
+- **Rust**: `generate_witness_from_files` returns an error, instead of crashing the process, if the `.dat` file isn't
+  the circuit's own, e.g. if it's empty or truncated, or if the output can't be written.
+  It reads and writes the files in Rust and generates the witness in memory, instead of calling the C
+  `{circuit}_generate_witness_from_files`.
+  On macOS, it no longer returns an error after writing the witness.
 
 ## [0.5.7] - 2026-09-08
 
