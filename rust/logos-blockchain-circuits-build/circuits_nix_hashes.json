@@ -75,5 +75,11 @@
         "aarch64-linux": "sha256-zjX60oIO8e2b2+05H70fOzZ8Kda6aG2fGUiAoxjfv48=",
         "x86_64-linux": "sha256-uNuYEJHlpaEz49i9p3Dfw1wWmiJHwrA2bVbb6iCwJbM=",
         "x86_64-windows": "sha256-ztU0Axy04zMhpBQGiRzZz08r1KrvlMdLcK9JETkltfI="
+    },
+    "0.8.0-rc.2": {
+        "aarch64-darwin": "sha256-N+pnNdB/BGUjwSM5j6ZtrAC/WVebVXFFlKSvmJ8bgPs=",
+        "aarch64-linux": "sha256-ON/z0Y6tmj93MM8vi4qeBDg/POwctOzTTrNLS0akxxs=",
+        "x86_64-linux": "sha256-l+7SMFAufAsnvPbonrAPIOEeM8yzUZPVoGTg4pEcbGo=",
+        "x86_64-windows": "sha256-urEOHahD78VTq+cZngyL2WMpJEkt7RQyEy8IIbIjlxE="
     }
 }
