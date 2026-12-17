@@ -60,16 +60,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1794438373,
-        "narHash": "sha256-muaxJJoWjPa5dsVXb6/yoOtToiM3o+mm0RrEPGLGwFU=",
+        "lastModified": 1797506627,
+        "narHash": "sha256-z+VSDjHcjf2w+x8ldX2UztwKi+cATp7FZ1i01LZsgH8=",
         "owner": "logos-blockchain",
         "repo": "logos-blockchain-rapidsnark",
-        "rev": "e2a02a02032709aafe7fc12100dcb322b850e2b5",
+        "rev": "5d96908f01b52a8cfb6750cae2140c02c4c8c09d",
         "type": "github"
       },
       "original": {
         "owner": "logos-blockchain",
-        "ref": "v0.0.8-logos.1-rc.5",
+        "ref": "v0.0.8-logos.1-rc.6",
         "repo": "logos-blockchain-rapidsnark",
         "type": "github"
       }
