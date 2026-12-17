@@ -94,6 +94,16 @@ jobs:
             fi
           done
 
+      - name: Check Rapidsnark Nix Input Matches VERSION
+        id: rapidsnark
+        continue-on-error: true
+        run: |
+          version=$(cat deps/rapidsnark/VERSION)
+          if ! grep -qF "github:logos-blockchain/logos-blockchain-rapidsnark/$version\"" flake.nix; then
+            echo "::error::deps/rapidsnark/VERSION is $version, but flake.nix has another tag. Run scripts/update_rapidsnark.sh."
+            exit 1
+          fi
+
       - name: Report
         if: always()
         run: |
@@ -116,6 +126,7 @@ jobs:
           check "taplo lint"    "${{ steps.taplo-lint.outcome }}"
           check "cargo-machete" "${{ steps.machete.outcome }}"
           check "submodules"    "${{ steps.submodules.outcome }}"
+          check "rapidsnark"    "${{ steps.rapidsnark.outcome }}"
 
           $failed && exit 1 || true
 
