@@ -1,6 +1,9 @@
 name: CI
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
   # Builds a release and leaves it as a draft. See `Releasing` in CONTRIBUTING.md.
   workflow_dispatch:
@@ -29,17 +32,17 @@ jobs:
         id: define-version
         env:
           # Use the version to release if it is given.
-          # For PR testing, use a test version based on PR number and commit SHA.
-          TAG: ${{ inputs.version || format('v0.0.0-pr{0}-{1}', github.event.pull_request.number, github.sha) }}
+          # Otherwise, use a test version: v0.0.0-pr<number>-<sha> for PRs, v0.0.0-main-<sha> for pushes to main.
+          TAG: ${{ inputs.version || (github.event_name == 'pull_request' && format('v0.0.0-pr{0}-{1}', github.event.pull_request.number, github.sha)) || format('v0.0.0-main-{0}', github.sha) }}
         run: |
           if [ -z "$TAG" ]; then
             echo "Could not determine tag."
             exit 1
           fi
 
-          # For pull requests, allow test versions with format v0.0.0-pr*
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            echo "Using test version for PR: $TAG"
+          # Only releases need a release version. Other runs use the test version.
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "Using test version: $TAG"
             VERSION="$TAG"
           elif [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?(\+[a-z0-9-]+\.[0-9]+)?$ ]]; then
             echo "TAG must follow the format of 'vX.Y.Z' or 'vX.Y.Z-rc.N', optionally followed by '+<name>.N'. Value: '$TAG'."
@@ -90,8 +93,8 @@ jobs:
         env:
           VERSION: ${{ steps.define-version.outputs.version }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            echo "Skipping version check for PR build."
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "Skipping version check for test build."
             exit 0
           fi
           CARGO_VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' rust/Cargo.toml | head -1)
