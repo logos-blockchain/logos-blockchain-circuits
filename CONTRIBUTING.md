@@ -80,7 +80,10 @@ CI checks that they match.
 - `.pre-commit-config.yaml` (hook `rev`), except `taplo`, which is pinned in `hooks/taplo.sh` (`VERSION`)
 - `.github/workflows/lint.yml` (`cargo install --version`)
 
-`snarkjs`, which generates the proving keys in CI, is pinned with its dependencies by `.github/resources/proving-keys/package-lock.json`. To change its version, edit `package.json` in the same directory and run `npm install --package-lock-only --ignore-scripts` there.
+`snarkjs`, which generates the proving keys in CI, is pinned with its dependencies by
+`.github/resources/proving-keys/package-lock.json`.
+To change its version, edit `package.json` in the same directory and run
+`npm install --package-lock-only --ignore-scripts` there.
 
 ---
 
@@ -181,36 +184,52 @@ There are 3 kinds of release:
 ### Release Steps
 
 These steps apply to every kind of release.
+In the commands below, replace:
+
+- `<version>`: the version to release, e.g. `v1.2.3-rc.1`.
+- `<branch>`: the branch to release from: `main`, or any branch for a dev release.
 
 1. Bump `version` in `rust/Cargo.toml` and `rust/Cargo.lock`.
    For a final release or a release candidate, do it in a PR to `main`.
    For a final release, also move `[Unreleased]` in `CHANGELOG.md` to a new version section, following
    [Keep a Changelog](https://keepachangelog.com/en/1.1.0/#effort).
-2. Tag the last commit of the branch you release from, and push the tag. E.g., for `main`:
+2. Run the release build, and wait for it:
+
+   ```bash
+   gh workflow run ci.yml --ref <branch> -f version=<version>
+   gh run watch
+   ```
+
+   CI then:
+
+   - Checks that the version matches `rust/Cargo.toml` and that its tag doesn't exist yet.
+   - Builds and tests every platform.
+   - Commits the bundle hashes in `rust/logos-blockchain-circuits-build/circuits_nix_hashes.json` to the branch.
+     The flake reads this file to download the release, and the Rust crates' `prebuilt` feature checks its downloads
+     against it.
+     Don't edit it by hand.
+   - Creates a draft release with the bundles, for the commit with the hashes.
+     Release candidates and dev releases are marked as pre-releases.
+
+   If CI fails, run the command again with the same version.
+   This includes when the branch got new commits during the build.
+
+3. Review the draft, then sign the tag on the draft's commit, push it and publish the release:
 
    ```bash
    git fetch origin
-   git tag v0.8.0 origin/main
-   git push origin v0.8.0
+   git tag -s -m "Logos Blockchain Circuits <version>" <version> \
+     "$(gh release view <version> --json targetCommitish -q .targetCommitish)"
+   git push origin <version>
+   gh release edit <version> --verify-tag --draft=false
    ```
 
-3. CI checks that the tag matches `rust/Cargo.toml`, builds and tests every platform, then creates a draft release
-   with the bundles.
+   > [!IMPORTANT]
+   > Tags and published releases can't be changed or deleted.
+   > To fix a release, release the next version.
+   > To yank a bad release, edit its title and notes to say that it's yanked, why, and which version to use instead.
+   > Don't delete it, because that breaks the consumers and Nix users that download its bundles.
 
-   > [!NOTE]
-   > Release candidates and dev releases are marked as pre-releases.
-
-4. CI commits the bundle hashes in `rust/logos-blockchain-circuits-build/circuits_nix_hashes.json` to the tag's
-   branch, then moves the tag onto that commit.
-   The flake reads this file to download the release, and the Rust crates' `prebuilt` feature checks its downloads
-   against it.
-   Don't edit it by hand.
-
-   > [!NOTE]
-   > This fails if the branch got new commits after the tag. Then tag the new last commit with the next version,
-   > e.g. `-rc.2` or `+<name>.2`.
-
-5. Review the draft and publish it.
    The release notes are the tag's `CHANGELOG.md` section.
    GitHub then adds "What's Changed", the list of PRs merged since the previous release.
    Release candidates and dev releases use `[Unreleased]`, and their "What's Changed" starts from the last final
@@ -235,8 +254,8 @@ A dev tag is its base tag plus `+<name>.<n>`, e.g. `v0.1.2+putxos.1` or `v0.1.2-
 - `<n>`: starts at 1 for each base, and goes up by 1 for each dev release on that base.
 
 > [!NOTE]
-> Only tag `v<x.y.z>` or `v<x.y.z>-rc.<n>` on `main`.
-> CI rejects them anywhere else.
+> Only release `v<x.y.z>` or `v<x.y.z>-rc.<n>` from `main`.
+> CI rejects them from any other branch.
 
 #### Syncing With `main`
 
@@ -281,6 +300,8 @@ logos-blockchain-circuits-{version}-{os}-{arch}/
 └── VERSION
 ```
 
-Each release also carries a `SHA256SUMS` file with the SHA-256 of every bundle, and a build provenance attestation for each bundle. Check a downloaded bundle with `gh attestation verify <bundle> --repo logos-blockchain/logos-blockchain-circuits`.
+Each release also carries a `SHA256SUMS` file with the SHA-256 of every bundle, and a build provenance attestation for
+each bundle.
+Check a downloaded bundle with `gh attestation verify <bundle> --repo logos-blockchain/logos-blockchain-circuits`.
 
 The proving keys are generated using the Hermez Powers of Tau ceremony — see [docs/build-pipeline.md § Step 2](docs/build-pipeline.md#step-2--proving-key-generation).
