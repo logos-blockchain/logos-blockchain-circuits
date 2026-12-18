@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **Releases**: release tags are signed and never move.
+  Each tag points to the commit with its release's Nix hashes.
 - **Rapidsnark**: the bundled `prover`, `verifier` and `libgmp.a` come from
   [Logos Rapidsnark](https://github.com/logos-blockchain/logos-blockchain-rapidsnark)'s `v0.0.8-logos.1-rc.5` release,
   instead of being built from the `rapidsnark` submodule.
