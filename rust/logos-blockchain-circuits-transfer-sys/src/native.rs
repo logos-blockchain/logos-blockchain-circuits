@@ -3,19 +3,22 @@ use std::path::Path;
 use lbc_common::string::path_as_null_terminated_string;
 use lbc_types::{
     ffi,
-    native::{Error, Witness},
+    native::{CircuitWitnessInput, Error, Witness},
 };
 
 use crate::ffi::{transfer_generate_witness, transfer_generate_witness_from_files};
 
 lbc_common::circuit_artifacts!("transfer");
 
-pub struct TransferDat;
-impl<'dat> lbc_types::CircuitDat<'dat> for TransferDat {
-    const DAT: &'dat [u8] = artifacts::CIRCUIT_DAT;
-}
+pub struct TransferCircuit;
+pub type TransferWitnessInput<'dat> = CircuitWitnessInput<'dat, TransferCircuit>;
 
-pub type TransferWitnessInput<'dat> = lbc_types::CircuitWitnessInput<'dat, TransferDat>;
+#[cfg(feature = "embedded")]
+// SAFETY: `CIRCUIT` is this circuit's data, from the bundle that the crate is
+// built with.
+unsafe impl<'dat> lbc_types::native::EmbeddedCircuit<'dat> for TransferCircuit {
+    const DAT: &'dat [u8] = artifacts::CIRCUIT;
+}
 
 pub fn generate_witness(input: &TransferWitnessInput) -> Result<Witness, Error> {
     let ffi_input_guard = input.as_ffi();
@@ -23,8 +26,9 @@ pub fn generate_witness(input: &TransferWitnessInput) -> Result<Witness, Error> 
 
     let mut ffi_output_bytes = ffi::Bytes::null();
 
-    // SAFETY: ffi_input is a valid pointer and ffi_output_bytes is a locally
-    // initialized null Bytes.
+    // SAFETY: ffi_input is a valid pointer to this circuit's data, as
+    // `CircuitWitnessInput` requires, and ffi_output_bytes is a locally initialized
+    // null Bytes.
     let status = unsafe {
         transfer_generate_witness(std::ptr::from_ref(ffi_input), &raw mut ffi_output_bytes)
     };
@@ -48,7 +52,7 @@ pub fn generate_witness_from_files(dat: &Path, inputs: &Path, output: &Path) -> 
 #[cfg(any(test, feature = "test-inputs"))]
 pub const SAMPLE_INPUTS: &str = include_str!("../sample.input.json");
 
-#[cfg(test)]
+#[cfg(all(test, feature = "embedded"))]
 mod tests {
     use std::{path::PathBuf, sync::LazyLock};
 
@@ -61,13 +65,13 @@ mod tests {
 
     #[test]
     fn test_generate_witness_invalid_json_returns_err() {
-        let input = TransferWitnessInput::new("{".to_owned()).unwrap();
+        let input = TransferWitnessInput::embedded("{".to_owned()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
     #[test]
     fn test_generate_witness_missing_inputs_returns_err() {
-        let input = TransferWitnessInput::new("{}".to_owned()).unwrap();
+        let input = TransferWitnessInput::embedded("{}".to_owned()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -75,7 +79,8 @@ mod tests {
     fn test_generate_witness_constraint_violation_returns_err() {
         let mut inputs: serde_json::Value = serde_json::from_str(SAMPLE_INPUTS).unwrap();
         inputs["tx_cm_root"] = serde_json::json!("1");
-        let input = TransferWitnessInput::new(serde_json::to_string(&inputs).unwrap()).unwrap();
+        let input =
+            TransferWitnessInput::embedded(serde_json::to_string(&inputs).unwrap()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -85,7 +90,8 @@ mod tests {
         // commitment, outside `tx_cm_root`.
         let mut inputs: serde_json::Value = serde_json::from_str(SAMPLE_INPUTS).unwrap();
         inputs["inputs_stake_pk"][0] = serde_json::json!("1");
-        let input = TransferWitnessInput::new(serde_json::to_string(&inputs).unwrap()).unwrap();
+        let input =
+            TransferWitnessInput::embedded(serde_json::to_string(&inputs).unwrap()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -104,7 +110,8 @@ mod tests {
         ] {
             inputs[field][0] = inputs[field][1].clone();
         }
-        let input = TransferWitnessInput::new(serde_json::to_string(&inputs).unwrap()).unwrap();
+        let input =
+            TransferWitnessInput::embedded(serde_json::to_string(&inputs).unwrap()).unwrap();
         assert!(generate_witness(&input).is_err());
     }
 
@@ -119,7 +126,7 @@ mod tests {
         generate_witness_from_files(&dat, inputs.path(), &witness_output_path)
             .expect("generate_witness_from_files failed.");
 
-        let input = TransferWitnessInput::new(SAMPLE_INPUTS.to_owned())
+        let input = TransferWitnessInput::embedded(SAMPLE_INPUTS.to_owned())
             .expect("Failed to construct the input for the witness generator.");
         let output = generate_witness(&input).expect("generate_witness failed.");
 
@@ -130,5 +137,19 @@ mod tests {
             )
         });
         assert_eq!(output.as_ref().iter().as_slice(), expected.as_slice());
+    }
+}
+
+#[cfg(all(test, feature = "paths"))]
+mod paths_tests {
+    use super::{SAMPLE_INPUTS, TransferWitnessInput, artifacts, generate_witness};
+
+    #[test]
+    fn test_generate_witness_with_dat_from_path() {
+        let dat = std::fs::read(&*artifacts::CIRCUIT_PATH).unwrap();
+        // SAFETY: `CIRCUIT_PATH` is this circuit's data, from the bundle that the crate
+        // is built with.
+        let input = unsafe { TransferWitnessInput::new(&dat, SAMPLE_INPUTS.to_owned()) }.unwrap();
+        assert!(generate_witness(&input).is_ok());
     }
 }
