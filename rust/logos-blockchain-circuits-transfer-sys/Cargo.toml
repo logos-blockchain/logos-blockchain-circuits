@@ -10,11 +10,12 @@ repository.workspace  = true
 version.workspace     = true
 
 [features]
-default     = ["embedded", "prebuilt"]
-embedded    = []
-paths       = []
-prebuilt    = ["lbc-build/prebuilt"]
-test-inputs = []
+default                   = ["embedded", "prebuilt"]
+embedded                  = []
+paths                     = []
+prebuilt                  = ["lbc-build/prebuilt"]
+test-inputs               = []
+unsafe-witness-from-files = []
 
 [lints]
 workspace = true

@@ -1,12 +1,16 @@
+#[cfg(feature = "unsafe-witness-from-files")]
 use std::path::Path;
 
-use lbc_common::string::path_as_null_terminated_string;
+#[cfg(feature = "unsafe-witness-from-files")]
+use lbc_common::string::{path_as_null_terminated_string, strip_dat_extension};
 use lbc_types::{
     ffi,
     native::{CircuitWitnessInput, Error, Witness},
 };
 
-use crate::ffi::{poq_generate_witness, poq_generate_witness_from_files};
+use crate::ffi::poq_generate_witness;
+#[cfg(feature = "unsafe-witness-from-files")]
+use crate::ffi::poq_generate_witness_from_files;
 
 lbc_common::circuit_artifacts!("poq");
 
@@ -35,8 +39,37 @@ pub fn generate_witness(input: &PoqWitnessInput) -> Result<Witness, Error> {
     status.try_into().map(|()| Witness::from(ffi_output_bytes))
 }
 
-pub fn generate_witness_from_files(dat: &Path, inputs: &Path, output: &Path) -> Result<(), Error> {
-    let c_dat = path_as_null_terminated_string(dat)?;
+/// Generates a witness from local files.
+///
+/// # Arguments
+///
+/// - `dat`: the path of the circuit's `.dat` file.
+/// - `inputs`: the path of the circuit inputs, as JSON.
+/// - `output`: the path that the witness is written to.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] if a path isn't valid UTF-8 or contains a NUL
+///   byte.
+/// - Any error that circom's entry point reports, e.g. for invalid inputs.
+///
+/// # Safety
+///
+/// The caller must ensure that:
+///
+/// - `dat` is the unmodified `witness_generator.dat` of this circuit, from the
+///   bundle that this crate was built with.
+/// - `output` can be opened for writing, e.g. its directory exists.
+///
+/// The files aren't validated, so anything else is undefined behaviour,
+/// typically a crash of the process.
+#[cfg(feature = "unsafe-witness-from-files")]
+pub unsafe fn generate_witness_from_files(
+    dat: &Path,
+    inputs: &Path,
+    output: &Path,
+) -> Result<(), Error> {
+    let c_dat = path_as_null_terminated_string(&strip_dat_extension(dat))?;
     let c_inputs = path_as_null_terminated_string(inputs)?;
     let c_output = path_as_null_terminated_string(output)?;
 
@@ -51,11 +84,7 @@ pub const SAMPLE_INPUTS: &str = include_str!("../sample.input.json");
 
 #[cfg(all(test, feature = "embedded"))]
 mod tests {
-    use std::{path::PathBuf, sync::LazyLock};
-
-    use super::{PoqWitnessInput, SAMPLE_INPUTS, generate_witness, generate_witness_from_files};
-
-    static LIB_DIR: LazyLock<PathBuf> = LazyLock::new(|| lbc_common::lbc_root_dir!().join("poq"));
+    use super::{PoqWitnessInput, SAMPLE_INPUTS, generate_witness};
 
     #[test]
     fn test_generate_witness_invalid_json_returns_err() {
@@ -99,26 +128,8 @@ mod tests {
 
     #[test]
     fn test_generate_witness() {
-        let dat = LIB_DIR.join("witness_generator");
-        let witness_output_path = std::env::temp_dir().join("poq_test_witness.wtns");
-        // Write the embedded inputs to a file, so the test also runs on a machine other
-        // than the one that built it.
-        let inputs = lbc_common::test_utils::temp_file(SAMPLE_INPUTS);
-
-        generate_witness_from_files(&dat, inputs.path(), &witness_output_path)
-            .expect("generate_witness_from_files failed.");
-
-        let input = PoqWitnessInput::embedded(SAMPLE_INPUTS.to_owned())
-            .expect("Failed to construct the input for the witness generator.");
-        let output = generate_witness(&input).expect("generate_witness failed.");
-
-        let expected = std::fs::read(&witness_output_path).unwrap_or_else(|_| {
-            panic!(
-                "Failed to read the generated witness from {}.",
-                witness_output_path.display()
-            )
-        });
-        assert_eq!(output.as_ref().iter().as_slice(), expected.as_slice());
+        let input = PoqWitnessInput::embedded(SAMPLE_INPUTS.to_owned()).unwrap();
+        assert!(generate_witness(&input).is_ok());
     }
 }
 
@@ -133,5 +144,33 @@ mod paths_tests {
         // is built with.
         let input = unsafe { PoqWitnessInput::new(&dat, SAMPLE_INPUTS.to_owned()) }.unwrap();
         assert!(generate_witness(&input).is_ok());
+    }
+}
+
+#[cfg(all(test, feature = "embedded", feature = "unsafe-witness-from-files"))]
+mod witness_from_files_tests {
+    use super::{PoqWitnessInput, SAMPLE_INPUTS, generate_witness, generate_witness_from_files};
+
+    #[test]
+    fn test_generate_witness_from_files_matches_generate_witness() {
+        let output = std::env::temp_dir().join("poq_test_witness.wtns");
+        // Write the embedded inputs to a file, so the test also runs on a machine other
+        // than the one that built it.
+        let inputs = lbc_common::test_utils::temp_file(SAMPLE_INPUTS);
+        let input = PoqWitnessInput::embedded(SAMPLE_INPUTS.to_owned()).unwrap();
+        let expected = generate_witness(&input).unwrap();
+
+        // With and without the `.dat` extension.
+        for dat in ["poq/witness_generator.dat", "poq/witness_generator"] {
+            let dat = lbc_common::lbc_root_dir!().join(dat);
+            // Remove the previous witness, so the assert can't read it.
+            if output.exists() {
+                std::fs::remove_file(&output).unwrap();
+            }
+            // SAFETY: `dat` is this circuit's data, from the bundle that the crate is
+            // built with, and `output` is in the temp directory, which exists.
+            unsafe { generate_witness_from_files(&dat, inputs.path(), &output) }.unwrap();
+            assert_eq!(std::fs::read(&output).unwrap(), expected.as_ref().as_ref());
+        }
     }
 }

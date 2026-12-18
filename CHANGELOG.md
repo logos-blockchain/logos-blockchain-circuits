@@ -50,6 +50,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `EmbeddedCircuit` and is an `unsafe` trait, the `<Circuit>Dat` types (e.g. `PoqDat`) are renamed `<Circuit>Circuit`
   (e.g. `PoqCircuit`), and the `artifacts` items `CIRCUIT_DAT` and `CIRCUIT_DAT_PATH` are renamed `CIRCUIT` and
   `CIRCUIT_PATH`.
+- **Rust**: `generate_witness_from_files` is `unsafe` and behind the `unsafe-witness-from-files` feature, which is
+  off by default. Circom's entry point doesn't validate the files: a `.dat` file that isn't the circuit's own, or an
+  output that can't be opened, can crash the process.
+  **Breaking**: to use it, enable `unsafe-witness-from-files` and call it in an `unsafe` block. `generate_witness` is
+  the safe alternative.
+- **Rust**: `generate_witness_from_files` accepts the `.dat` path with or without its extension.
 
 ### Removed
 
