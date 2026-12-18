@@ -27,6 +27,10 @@ inputs:
   arch:
     description: "The target architecture for the bundle (x86_64, aarch64)."
     required: true
+  upload:
+    description: "Whether to upload the library, its data file and its headers as an artifact."
+    required: false
+    default: "true"
 
 runs:
   using: "composite"
@@ -146,6 +150,7 @@ runs:
         mv "${CIRCUIT_CPP_PATH}/types.hpp" "${CIRCUIT_CPP_PATH}/include/"
 
     - name: Upload ${{ inputs.circuit-name-display }}
+      if: ${{ inputs.upload == 'true' }}
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.circuit-name-binary }}-${{ inputs.version }}-${{ inputs.os }}-${{ inputs.arch }}
