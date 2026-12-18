@@ -43,15 +43,34 @@ and a circuit-specific FFI layer (`src/{circuit}/ffi.cpp`), and built into a sta
 
 The Rust sys crates link directly against these libraries.
 
+## Pinning a Release
+
+Always pin a release by the commit hash of its tag, not by the tag name alone, to avoid tag hijacking.
+Write the version in a comment next to the hash.
+
+- **Nix flake:** pin the commit in the flake input, as in [Nix](#nix).
+- **Rust crates:** they aren't on crates.io. Use them as git dependencies, with the commit as `rev`:
+
+  ```toml
+  [dependencies.lbc-pol-sys]
+  package = "logos-blockchain-circuits-pol-sys"
+  git = "https://github.com/logos-blockchain/logos-blockchain-circuits.git"
+  rev = "<commit>"  # v<x.y.z>
+  features = ["prebuilt"]
+  ```
+
+  The `prebuilt` feature checks the bundles it downloads against the hashes at that commit.
+- **Bundles:** pin each bundle's SHA-256, from the release's `SHA256SUMS`.
+
 ## Nix
 
 The flake packages the release bundle of the version in `rust/Cargo.toml`, for `x86_64-linux`, `aarch64-linux` and
 `aarch64-darwin`.
-Pin it to a release tag:
+Pin it to the commit of a release tag:
 
 ```nix
 {
-  inputs.logos-blockchain-circuits.url = "github:logos-blockchain/logos-blockchain-circuits/<tag>";
+  inputs.logos-blockchain-circuits.url = "github:logos-blockchain/logos-blockchain-circuits/<commit>";  # v<x.y.z>
 
   # logos-blockchain-circuits.packages.${system}.default
 }

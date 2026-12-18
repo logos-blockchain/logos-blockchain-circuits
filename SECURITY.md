@@ -7,6 +7,13 @@ the Rust crates that wrap them, and the release bundles that ship them with thei
 
 Please see [Releases](https://github.com/logos-blockchain/logos-blockchain-circuits/releases).
 We recommend using the [most recently released version](https://github.com/logos-blockchain/logos-blockchain-circuits/releases/latest).
+Always pin it by hash, not by its tag name alone, to avoid tag hijacking:
+
+- **Nix flake and Rust crates:** pin the commit hash of the release's tag.
+- **Bundles:** pin each bundle's SHA-256.
+
+Write the version in a comment next to the hash, e.g. `# v0.8.0-rc.4`.
+See [Pinning a Release](README.md#pinning-a-release).
 
 ## Reporting a Vulnerability
 
