@@ -150,6 +150,9 @@ jobs:
           cache: false
 
       - name: Install Circom
+        # Circom's own code has warnings, which setup-rust-toolchain makes errors by default.
+        env:
+          CARGO_BUILD_WARNINGS: allow
         run: |
           git init --quiet circom
           cd circom
@@ -224,6 +227,9 @@ jobs:
           cache: false
 
       - name: Install Circom
+        # Circom's own code has warnings, which setup-rust-toolchain makes errors by default.
+        env:
+          CARGO_BUILD_WARNINGS: allow
         run: |
           git init --quiet circom
           cd circom
@@ -370,6 +376,9 @@ jobs:
           cache: false
 
       - name: Install Circom
+        # Circom's own code has warnings, which setup-rust-toolchain makes errors by default.
+        env:
+          CARGO_BUILD_WARNINGS: allow
         run: |
           git init --quiet circom
           cd circom
@@ -687,6 +696,9 @@ jobs:
           cache: false
 
       - name: Install Circom
+        # Circom's own code has warnings, which setup-rust-toolchain makes errors by default.
+        env:
+          CARGO_BUILD_WARNINGS: allow
         run: |
           git init --quiet circom
           cd circom
