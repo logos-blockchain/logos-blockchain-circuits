@@ -17,7 +17,7 @@ impl<'dat> lbc_types::CircuitDat<'dat> for PolDat {
 
 pub type PolWitnessInput<'dat> = lbc_types::CircuitWitnessInput<'dat, PolDat>;
 
-pub fn generate_witness(input: &PolWitnessInput) -> Result<Witness, Error> {
+pub fn generate_witness(input: &PolWitnessInput<'_>) -> Result<Witness, Error> {
     let ffi_input_guard = input.as_ffi();
     let ffi_input = ffi_input_guard.as_ref();
 

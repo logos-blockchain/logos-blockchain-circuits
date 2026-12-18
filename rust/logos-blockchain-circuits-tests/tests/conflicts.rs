@@ -26,15 +26,15 @@ mod tests {
     fn test_concurrent_poq_calls() {
         let inputs_json_raw = lbc_poq_sys::native::SAMPLE_INPUTS.to_owned();
 
-        let handles: Vec<_> = (0..4)
-            .map(|_| {
-                let json = inputs_json_raw.clone();
-                std::thread::spawn(move || {
-                    let input = PoqWitnessInput::new(json).unwrap();
-                    lbc_poq_sys::generate_witness(&input)
-                })
+        let handles: Vec<_> = std::iter::repeat_with(|| {
+            let json = inputs_json_raw.clone();
+            std::thread::spawn(move || {
+                let input = PoqWitnessInput::new(json).unwrap();
+                lbc_poq_sys::generate_witness(&input)
             })
-            .collect();
+        })
+        .take(4)
+        .collect();
 
         for h in handles {
             assert!(h.join().unwrap().is_ok());
