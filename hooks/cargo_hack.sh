@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that each crate compiles with every combination of its features. Extra args go to cargo hack.
+# Runs Clippy on every combination of each crate's features, like the node's hook. Extra args go to cargo hack.
 # Pass --install to only install the pinned cargo-hack version.
 set -euo pipefail
 
@@ -19,14 +19,12 @@ if [[ "$current" != "cargo-hack $VERSION" ]]; then
 fi
 
 # `prebuilt` is always on, so the build scripts can download the bundle when `LBC_ROOT_DIR` isn't set.
-# `--no-dev-deps` stops dev-dependencies from enabling features, e.g. the tests crate enables `test-inputs`.
-export RUSTFLAGS="-D warnings"
-exec cargo hack check \
+CARGO_BUILD_WARNINGS="deny" exec cargo hack clippy \
   --manifest-path rust/Cargo.toml \
   --workspace \
   --feature-powerset \
+  --all-targets \
   --features prebuilt \
   --ignore-unknown-features \
-  --no-dev-deps \
   --keep-going \
   "$@"
