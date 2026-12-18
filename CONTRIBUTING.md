@@ -29,7 +29,7 @@ however you like — but it's the easiest way to catch issues before pushing.
 
 ```bash
 pre-commit install
-./hooks/fmt.sh --install
+rustup toolchain install nightly-2026-09-26 --profile minimal --component rustfmt
 ```
 
 After this, they will be run automatically on every commit.
@@ -64,8 +64,7 @@ Don't add PR numbers to entries: you often write the entry before the PR exists,
 
 #### Rust Toolchain
 
-When bumping the stable toolchain, update `channel` in `rust-toolchain.toml`.
-   Also update `[fmt].toolchain` in the same file, the nightly used by `hooks/fmt.sh` in CI and pre-commit.
+When bumping the stable toolchain, follow the comment in `rust-toolchain.toml`: it lists every other file to update.
 
 #### Submodules
 
