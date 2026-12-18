@@ -247,7 +247,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "logos-blockchain-circuits-build"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "base64",
  "dirs",
@@ -261,7 +261,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-common"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "logos-blockchain-circuits-types",
  "tempfile",
@@ -269,7 +269,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-pol-sys"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "logos-blockchain-circuits-build",
  "logos-blockchain-circuits-common",
@@ -279,7 +279,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-poq-sys"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "logos-blockchain-circuits-build",
  "logos-blockchain-circuits-common",
@@ -289,7 +289,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-rapidsnark-sys"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "logos-blockchain-circuits-build",
  "logos-blockchain-circuits-common",
@@ -297,7 +297,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-tests"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "logos-blockchain-circuits-pol-sys",
  "logos-blockchain-circuits-poq-sys",
@@ -305,7 +305,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-transfer-sys"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "logos-blockchain-circuits-build",
  "logos-blockchain-circuits-common",
@@ -315,7 +315,7 @@ dependencies = [
 
 [[package]]
 name = "logos-blockchain-circuits-types"
-version = "0.8.0-rc.3"
+version = "0.8.0-rc.4"
 dependencies = [
  "bytes",
  "libc",
