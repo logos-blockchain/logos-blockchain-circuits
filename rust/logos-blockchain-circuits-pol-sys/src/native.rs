@@ -36,8 +36,8 @@ pub fn generate_witness_from_files(dat: &Path, inputs: &Path, output: &Path) -> 
     let c_inputs = path_as_null_terminated_string(inputs)?;
     let c_output = path_as_null_terminated_string(output)?;
 
-    // SAFETY: c_dat, c_inputs, and c_output are valid null-terminated C strings for
-    // the duration of the call.
+    // SAFETY: c_dat, c_inputs, and c_output are valid null-terminated C strings
+    // for the duration of the call.
     unsafe { pol_generate_witness_from_files(c_dat.as_ptr(), c_inputs.as_ptr(), c_output.as_ptr()) }
         .try_into()
 }
@@ -75,8 +75,9 @@ mod tests {
 
     #[test]
     fn test_generate_witness_nullifier_key_as_staking_secret_key_returns_err() {
-        // The sample note has a staking key of its own: its nullifier key alone,
-        // which derives its public key, does not derive its staking key.
+        // The sample note has a staking key of its own: its nullifier key
+        // alone, which derives its public key, does not derive its
+        // staking key.
         let mut inputs: serde_json::Value = serde_json::from_str(SAMPLE_INPUTS).unwrap();
         inputs["staking_sk"] = inputs["nf_sk"].clone();
         let input = PolWitnessInput::new(serde_json::to_string(&inputs).unwrap()).unwrap();
@@ -87,8 +88,8 @@ mod tests {
     fn test_generate_witness() {
         let dat = LIB_DIR.join("witness_generator");
         let witness_output_path = std::env::temp_dir().join("pol_test_witness.wtns");
-        // Write the embedded inputs to a file, so the test also runs on a machine other
-        // than the one that built it.
+        // Write the embedded inputs to a file, so the test also runs on a
+        // machine other than the one that built it.
         let inputs = lbc_common::test_utils::temp_file(SAMPLE_INPUTS);
 
         generate_witness_from_files(&dat, inputs.path(), &witness_output_path)

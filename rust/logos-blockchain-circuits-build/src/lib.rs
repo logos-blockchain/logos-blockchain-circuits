@@ -124,11 +124,11 @@ mod prebuilt {
 
         std::fs::create_dir_all(&cache).expect("Failed to create the cache directory.");
 
-        // Since the circuits' libraries are all contained in the same single artifact,
-        // each crate will try to download the same artifact.
-        // To avoid redundant downloads, we use a lock to ensure that only one process
-        // fetches the artifact while the others wait for it to complete and
-        // then re-check the cache.
+        // Since the circuits' libraries are all contained in the same single
+        // artifact, each crate will try to download the same artifact.
+        // To avoid redundant downloads, we use a lock to ensure that only one
+        // process fetches the artifact while the others wait for it to
+        // complete and then re-check the cache.
         let mut lock = get_lockfile(&cache);
         let _guard = lock.write().expect("Failed to acquire cache lock.");
 
@@ -257,8 +257,8 @@ pub fn build_circuit(circuit_name: &str) {
     println!("cargo:rustc-link-lib={cpp_lib}");
     println!("cargo:rustc-link-lib=static=gmp");
 
-    // Windows has no `mmap`, which the witness generator uses, so link mman-win32's
-    // from the bundle.
+    // Windows has no `mmap`, which the witness generator uses, so link
+    // mman-win32's from the bundle.
     if target_os.as_deref() == Ok("windows") {
         println!("cargo:rustc-link-lib=static=mman");
     }

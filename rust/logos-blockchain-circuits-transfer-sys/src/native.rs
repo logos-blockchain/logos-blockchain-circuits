@@ -37,8 +37,8 @@ pub fn generate_witness_from_files(dat: &Path, inputs: &Path, output: &Path) -> 
     let c_inputs = path_as_null_terminated_string(inputs)?;
     let c_output = path_as_null_terminated_string(output)?;
 
-    // SAFETY: c_dat, c_inputs, and c_output are valid null-terminated C strings for
-    // the duration of the call.
+    // SAFETY: c_dat, c_inputs, and c_output are valid null-terminated C strings
+    // for the duration of the call.
     unsafe {
         transfer_generate_witness_from_files(c_dat.as_ptr(), c_inputs.as_ptr(), c_output.as_ptr())
     }
@@ -81,8 +81,8 @@ mod tests {
 
     #[test]
     fn test_generate_witness_other_staking_key_returns_err() {
-        // The staking key is a field of the input note: another one gives another
-        // commitment, outside `tx_cm_root`.
+        // The staking key is a field of the input note: another one gives
+        // another commitment, outside `tx_cm_root`.
         let mut inputs: serde_json::Value = serde_json::from_str(SAMPLE_INPUTS).unwrap();
         inputs["inputs_stake_pk"][0] = serde_json::json!("1");
         let input = TransferWitnessInput::new(serde_json::to_string(&inputs).unwrap()).unwrap();
@@ -91,8 +91,8 @@ mod tests {
 
     #[test]
     fn test_generate_witness_same_note_in_two_inputs_returns_err() {
-        // Input 0 consumes the note of input 1 again. The inputs still cover the
-        // outputs, so the note would be counted twice.
+        // Input 0 consumes the note of input 1 again. The inputs still cover
+        // the outputs, so the note would be counted twice.
         let mut inputs: serde_json::Value = serde_json::from_str(SAMPLE_INPUTS).unwrap();
         for field in [
             "inputs_spending_sk",
@@ -112,8 +112,8 @@ mod tests {
     fn test_generate_witness() {
         let dat = LIB_DIR.join("witness_generator");
         let witness_output_path = std::env::temp_dir().join("transfer_test_witness.wtns");
-        // Write the embedded inputs to a file, so the test also runs on a machine other
-        // than the one that built it.
+        // Write the embedded inputs to a file, so the test also runs on a
+        // machine other than the one that built it.
         let inputs = lbc_common::test_utils::temp_file(SAMPLE_INPUTS);
 
         generate_witness_from_files(&dat, inputs.path(), &witness_output_path)
