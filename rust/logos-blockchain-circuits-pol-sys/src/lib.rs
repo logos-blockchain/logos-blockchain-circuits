@@ -1,4 +1,6 @@
 mod ffi;
 pub mod native;
 
-pub use native::{PolWitnessInput, artifacts, generate_witness, generate_witness_from_files};
+#[cfg(feature = "unsafe-witness-from-files")]
+pub use native::generate_witness_from_files;
+pub use native::{PolWitnessInput, artifacts, generate_witness};

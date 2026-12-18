@@ -101,18 +101,23 @@ fn main() -> Result<Witness, Error> {
 
 ### File-based witness generation
 
+It doesn't validate the files, so it's `unsafe`.
+The `unsafe-witness-from-files` feature, off by default, enables it.
+
 ```rust
 use lbc_poq_sys::native::generate_witness_from_files;
 use lbc_types::native::Error;
 use std::path::Path;
 
 fn main() -> Result<(), Error> {
-    generate_witness_from_files(
-        Path::new("/path/to/witness_generator"),  // Extensionless .dat file
-        Path::new("poq_input.json"),
-        Path::new("output.wtns"),
-    )?;
-    Ok(())
+    // SAFETY: the .dat file is this circuit's own, from the same bundle, and the output is writable.
+    unsafe {
+        generate_witness_from_files(
+            Path::new("/path/to/witness_generator.dat"),
+            Path::new("poq_input.json"),
+            Path::new("output.wtns"),
+        )
+    }
 }
 ```
 
@@ -121,7 +126,7 @@ The other circuits follow the same pattern under `lbc_pol_sys` and `lbc_transfer
 ## Running tests
 
 ```bash
-cargo test
+cargo test --all-features
 ```
 
 If the tests run on a different machine from the one that compiled them, set `LBC_ROOT_DIR` on that machine to the
