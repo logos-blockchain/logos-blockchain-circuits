@@ -3,7 +3,7 @@
 # Pass --install to only install the pinned cargo-hack version.
 set -euo pipefail
 
-VERSION="0.6.36"
+VERSION="0.6.48"
 install_cmd=(cargo install cargo-hack --locked --version "$VERSION")
 
 if [[ "${1:-}" == "--install" ]]; then

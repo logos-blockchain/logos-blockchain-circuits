@@ -13,7 +13,7 @@ repos:
           ["--all", "--all-targets", "--all-features", "--", "-D", "warnings"]
         pass_filenames: false
   - repo: https://github.com/EmbarkStudios/cargo-deny
-    rev: cfe589ec21d70996a3e44d76a8e2b9369f7e0a2f # 0.19.4
+    rev: ad2e4bfa0993badcdc05f40041a967f181494886 # 0.22.3
     hooks:
       - id: cargo-deny
         args:
@@ -21,20 +21,20 @@ repos:
           - rust/Cargo.toml
           - --locked
           - --all-features
+          - --config
+          - .cargo-deny.toml
           - check
           - --hide-inclusion-graph
-          - -c
-          - .cargo-deny.toml
           - --show-stats
           - -D
           - warnings
   - repo: https://github.com/bnjbvr/cargo-machete
-    rev: ac30a525c0a8d163a92d727b3ff079ee3f6ecb08 # v0.9.2
+    rev: 431e75731b681a69a4cfdeb1315b505778bb5c70 # v0.10.1
     hooks:
       - id: cargo-machete
         args: ["rust/"]
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: e72a3ca1632f0b11a07d171449fe447a7ff6795e # v0.48.0
+    rev: bf6d1792b8bc7f6cc93f10cc27735a4cb0c38e47 # v0.50.1
     hooks:
       - id: markdownlint
         args: ["-f"]
