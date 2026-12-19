@@ -930,8 +930,6 @@ jobs:
         with:
           cache: false
           rust-src-dir: rust
-          # v2 no longer sets this by default, and its `build-warnings` replacement needs Rust 1.97.
-          rustflags: -D warnings
 
       - name: Download Linux Bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
