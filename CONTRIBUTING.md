@@ -180,6 +180,13 @@ There are 3 kinds of release:
 | Release candidate | `v<x.y.z>-rc.<n>`    | `main`     | Meant to become `v<x.y.z>`.       |
 | Dev               | `v<base>+<name>.<n>` | Any branch | None: its changes may never ship. |
 
+### Requirements
+
+- [GitHub CLI](https://cli.github.com)
+- Write access to this repository
+- [Signing key](https://docs.github.com/en/authentication/managing-commit-signature-verification) added to your GitHub
+  account
+
 ### Release Steps
 
 These steps apply to every kind of release.
@@ -222,6 +229,9 @@ In the commands below, replace:
    git push origin <version>
    gh release edit <version> --verify-tag --draft=false
    ```
+
+   Publish only with `gh release edit --verify-tag`, never from the web UI.
+   If the tag doesn't exist yet, publishing the draft makes GitHub create an unsigned tag, which can't be replaced.
 
    > [!IMPORTANT]
    > Tags and published releases can't be changed or deleted.
