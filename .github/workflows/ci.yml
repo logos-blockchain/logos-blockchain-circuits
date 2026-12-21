@@ -1145,7 +1145,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Update versions.nix
+      - name: Update Nix hashes
         env:
           CIRCUIT_HASH_LINUX_X86_64: ${{ needs.build-linux.outputs.hash }}
           CIRCUIT_HASH_LINUX_AARCH64: ${{ needs.build-linux-aarch64.outputs.hash }}
