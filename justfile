@@ -42,7 +42,7 @@ pol: check-circom
 
 # Run a simple smoke test of the PoL witness generator.
 test-pol: pol
-    g++ -std=c++11 -O3 -I mantle/pol_cpp mantle/pol_cpp/test_pol.cpp -L mantle/pol_cpp -lwitness_pol -lgmp -o mantle/pol_cpp/test_pol
+    g++ -std=c++11 -O3 -I mantle/pol_cpp mantle/pol_cpp/test_pol.cpp -L mantle/pol_cpp -lpol -lgmp -o mantle/pol_cpp/test_pol
     cd mantle/pol_cpp && ./test_pol
 
 # Build the PoQ circuit and its C++ witness generator, equivalent to the CI build.
@@ -60,7 +60,7 @@ poq: check-circom
 
 # Run a simple smoke test of the PoQ witness generator.
 test-poq: poq
-    g++ -std=c++11 -O3 -I blend/poq_cpp blend/poq_cpp/test_ffi.cpp -L blend/poq_cpp -lwitness_poq -lgmp -o blend/poq_cpp/test_ffi
+    g++ -std=c++11 -O3 -I blend/poq_cpp blend/poq_cpp/test_ffi.cpp -L blend/poq_cpp -lpoq -lgmp -o blend/poq_cpp/test_ffi
     cd blend/poq_cpp && ./test_ffi
 
 # Build the transfer circuit and its C++ witness generator, equivalent to the CI build.
@@ -78,7 +78,7 @@ transfer: check-circom
 
 # Run a simple smoke test of the transfer witness generator.
 test-transfer: transfer
-    g++ -std=c++11 -O3 -I mantle/transfer_cpp mantle/transfer_cpp/test_transfer.cpp -L mantle/transfer_cpp -lwitness_transfer -lgmp -o mantle/transfer_cpp/test_transfer
+    g++ -std=c++11 -O3 -I mantle/transfer_cpp mantle/transfer_cpp/test_transfer.cpp -L mantle/transfer_cpp -ltransfer -lgmp -o mantle/transfer_cpp/test_transfer
     cd mantle/transfer_cpp && ./test_transfer
 
 # Build a circuit's witness generator and check `<circuit>_generate_witness` for leaks with valgrind.
