@@ -28,8 +28,11 @@ Enable the `prebuilt` Cargo feature.
 The build script downloads the release bundle matching the crate version from GitHub Releases and caches it locally.
 
 ```toml
-[dependencies]
-lbc-poq-sys = { version = "0.6", features = ["prebuilt"] }
+[dependencies.lbc-poq-sys]
+package = "logos-blockchain-circuits-poq-sys"
+git = "https://github.com/logos-blockchain/logos-blockchain-circuits.git"
+rev = "<commit>"  # v<x.y.z>
+features = ["prebuilt"]
 ```
 
 The cache location depends on the operating system:
