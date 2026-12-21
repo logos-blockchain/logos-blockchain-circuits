@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # Stable toolchain for building and clippy, version and components from rust-toolchain.toml.
+      # Stable toolchain, version and components from rust-toolchain.toml.
       - name: Install Rust Toolchain
         uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
