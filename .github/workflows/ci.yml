@@ -1014,6 +1014,106 @@ jobs:
           valgrind --leak-check=full --errors-for-leak-kinds=definite,indirect --error-exitcode=1
           ./witness_leak "${BUNDLE}/${CIRCUIT}/witness_generator.dat" "${INPUTS}" 3
 
+  # Runs the leak test with AddressSanitizer, to catch out-of-bounds reads and writes that don't crash. Valgrind checks
+  # the shipped libraries but can't see stack or global overflows, so this job compiles the witness generators again.
+  address-sanitizer:
+    name: AddressSanitizer ${{ matrix.circuit.display }} Witness Generator
+    runs-on: ubuntu-latest
+    needs:
+      - setup
+    strategy:
+      fail-fast: false
+      matrix:
+        circuit:
+          - name: pol
+            display: PoL
+            path: mantle/pol.circom
+            crate: pol
+          - name: poq
+            display: PoQ
+            path: blend/poq.circom
+            crate: poq
+          - name: transfer
+            display: Transfer
+            path: mantle/transfer.circom
+            crate: transfer
+    env:
+      VERSION: ${{ needs.setup.outputs.version }}
+      OS: linux
+      ARCH: x86_64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialise Submodules
+        run: git submodule update --init --recursive circomlib
+
+      - name: Install Rust Toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
+        with:
+          cache: false
+
+      - name: Install Circom
+        # Circom's own code has warnings, which setup-rust-toolchain makes errors by default.
+        env:
+          CARGO_BUILD_WARNINGS: allow
+        run: |
+          git init --quiet circom
+          cd circom
+          git fetch --depth 1 https://github.com/iden3/circom.git "$CIRCOM_COMMIT"
+          git checkout --quiet FETCH_HEAD
+          RUSTFLAGS="-A dead_code" cargo build --release --locked
+          RUSTFLAGS="-A dead_code" cargo install --locked --path circom
+          circom --version
+
+      - name: Install Dependencies [Witness Generator]
+        run: sudo apt update -y && sudo apt install -y nlohmann-json3-dev llvm
+
+      - name: Download Logos Rapidsnark
+        id: rapidsnark
+        uses: $/.github/actions/download-rapidsnark
+        with:
+          platform: linux-x86_64
+
+      # The Makefile puts PRIORITY_FLAGS first on every compile, so it also carries the sanitizer flags.
+      - name: Set Compiler Flags
+        env:
+          RAPIDSNARK: ${{ steps.rapidsnark.outputs.path }}
+        run: echo "PRIORITY_FLAGS=-I${RAPIDSNARK}/include -fsanitize=address -fno-omit-frame-pointer -g" >> $GITHUB_ENV
+
+      - name: Compile ${{ matrix.circuit.display }} Witness Generator
+        uses: $/.github/actions/compile-witness-generator
+        with:
+          circuit-name-display: ${{ matrix.circuit.display }}
+          circuit-name-binary: ${{ matrix.circuit.name }}
+          circuit-path: ${{ matrix.circuit.path }}
+          version: ${{ env.VERSION }}
+          os: ${{ env.OS }}
+          arch: ${{ env.ARCH }}
+          upload: false
+
+      # Links Logos Rapidsnark's GMP, as the bundle does. GMP itself isn't instrumented.
+      - name: Compile Leak Test
+        env:
+          CIRCUIT: ${{ matrix.circuit.name }}
+          CIRCUIT_CPP: ${{ matrix.circuit.path }}
+          RAPIDSNARK: ${{ steps.rapidsnark.outputs.path }}
+        run: >
+          g++ -std=c++11 -O1 -fsanitize=address -fno-omit-frame-pointer -g
+          -DGENERATE_WITNESS=${CIRCUIT}_generate_witness
+          -I "${CIRCUIT_CPP%.circom}_cpp/include" tests/witness_leak.cpp
+          "${CIRCUIT_CPP%.circom}_cpp/lib${CIRCUIT}.a" "${RAPIDSNARK}/lib/libgmp.a" -lpthread
+          -o witness_leak
+
+      - name: Run Leak Test
+        env:
+          CIRCUIT: ${{ matrix.circuit.name }}
+          CIRCUIT_CPP: ${{ matrix.circuit.path }}
+          INPUTS: rust/logos-blockchain-circuits-${{ matrix.circuit.crate }}-sys/sample.input.json
+        run: ./witness_leak "${CIRCUIT_CPP%.circom}_cpp/${CIRCUIT}.dat" "${INPUTS}" 3
+
   # Commits the bundle hashes onto the release's branch, before the release is tagged.
   update-nix-hashes:
     name: Update Nix Hashes
@@ -1030,6 +1130,7 @@ jobs:
       - test
       - test-windows
       - valgrind
+      - address-sanitizer
     permissions:
       contents: write
     outputs:
