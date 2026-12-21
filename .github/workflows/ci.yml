@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+# A new commit on a PR cancels the PR's older run. Runs on main and releases are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 env:
   # circom v2.2.3, fetched by commit because a tag can be moved.
   CIRCOM_COMMIT: ad44e915a12bb047b05745c2884aad9cc8326bc6
