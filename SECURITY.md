@@ -1,6 +1,6 @@
 # Security Policy
 
-This repository holds the Groth16 circuits of Logos Blockchain (PoC, PoL, PoQ and Signature), their witness generators,
+This repository holds the Groth16 circuits of Logos Blockchain (PoL, PoQ and Transfer), their witness generators,
 the Rust crates that wrap them, and the release bundles that ship them with their proving keys.
 
 ## Supported Versions
