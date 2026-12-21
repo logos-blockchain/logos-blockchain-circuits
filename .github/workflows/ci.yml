@@ -41,7 +41,7 @@ jobs:
           TAG: ${{ inputs.version || (github.event_name == 'pull_request' && format('v0.0.0-pr{0}-{1}', github.event.pull_request.number, github.sha)) || format('v0.0.0-main-{0}', github.sha) }}
         run: |
           if [ -z "$TAG" ]; then
-            echo "Could not determine tag."
+            echo "::error::Could not determine tag."
             exit 1
           fi
 
@@ -50,7 +50,7 @@ jobs:
             echo "Using test version: $TAG"
             VERSION="$TAG"
           elif [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?(\+[a-z0-9-]+\.[0-9]+)?$ ]]; then
-            echo "TAG must follow the format of 'vX.Y.Z' or 'vX.Y.Z-rc.N', optionally followed by '+<name>.N'. Value: '$TAG'."
+            echo "::error::TAG must follow the format of 'vX.Y.Z' or 'vX.Y.Z-rc.N', optionally followed by '+<name>.N'. Value: '$TAG'."
             exit 2
           else
             VERSION="$TAG"
@@ -104,7 +104,7 @@ jobs:
           fi
           CARGO_VERSION=$(sed -n 's/^version *= *"\(.*\)"/\1/p' rust/Cargo.toml | head -1)
           if [ "$CARGO_VERSION" != "${VERSION#v}" ]; then
-            echo "Version mismatch: Cargo.toml has '$CARGO_VERSION' but tag is '$VERSION'."
+            echo "::error::Version mismatch: Cargo.toml has '$CARGO_VERSION' but tag is '$VERSION'."
             exit 1
           fi
           echo "Version check passed: $CARGO_VERSION"
