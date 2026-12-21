@@ -20,12 +20,12 @@ check-circom:
 prettify:
     nix shell nixpkgs#clang-tools -c clang-format -i src/**.cpp src/**.hpp
 
-# Run an input generator script.
-# Output is written relative to the script's directory.
-# Example: just gen-inputs blend/generate_inputs_for_poq.py 10 10 10 1
-#   -> blend/input.json
-gen-inputs script +args='':
-    cd "$(dirname '{{script}}')" && python3 "$(basename '{{script}}')" {{args}}
+# Without parameters, prints the ones that the circuit needs.
+# Example: just generate-input poq 10 10 10 1
+#   -> blend/poq_input.json
+# Generate a random input for a circuit, which its test recipe reads.
+generate-input circuit *args:
+    cd {{ if circuit == "poq" { "blend" } else { "mantle" } }} && python3 generate_inputs_for_{{circuit}}.py {{args}}
 
 # Build the PoL circuit and its C++ witness generator, equivalent to the CI build.
 pol: check-circom

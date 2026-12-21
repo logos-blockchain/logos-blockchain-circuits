@@ -284,7 +284,7 @@ inp = {
 
 import json
 
-with open("input.json","w") as f:
+with open("transfer_input.json","w") as f:
     json.dump(inp, f, indent=2)
 
 print("Wrote input of zkTransfer")
