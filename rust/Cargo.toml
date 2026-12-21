@@ -42,7 +42,7 @@ tar        = "^0.4"
 tempfile   = "^3"
 ureq       = "^3.3"
 
-# Sourced from https://github.com/logos-co/nomos/blob/main/Cargo.toml
+# Sourced from https://github.com/logos-blockchain/logos-blockchain/blob/master/Cargo.toml
 [workspace.lints.clippy]
 
 # Cargo and allowed cargo warnings (new lints will warn by default)
