@@ -74,10 +74,13 @@ CI checks that they match.
 
 #### Tool Versions
 
-`taplo`, `cargo-deny`, and `cargo-machete` are pinned in two places that must stay in sync:
+`taplo`, `cargo-deny`, `cargo-machete`, `markdownlint-cli`, and `zizmor` are pinned in two places that must stay in sync:
 
 - `.pre-commit-config.yaml` (hook `rev`), except `taplo`, which is pinned in `hooks/taplo.sh` (`VERSION`)
-- `.github/workflows/lint.yml` (`cargo install --version`)
+- `.github/workflows/lint.yml`
+
+`cargo-hack` is pinned in `hooks/cargo_hack.sh` (`VERSION`) and `.github/workflows/ci.yml` (`tool`).
+Keep them in sync.
 
 `snarkjs`, which generates the proving keys in CI, is pinned with its dependencies by
 `.github/resources/proving-keys/package-lock.json`.

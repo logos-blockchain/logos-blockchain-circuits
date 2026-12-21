@@ -22,29 +22,20 @@ jobs:
         with:
           persist-credentials: false
 
-      # Stable toolchain for building and clippy, version and components from rust-toolchain.toml.
+      # Stable toolchain, version and components from rust-toolchain.toml.
       - name: Install Rust Toolchain
         uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
-
-      - name: Cache Cargo artifacts
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            rust/target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock', 'rust/Cargo.toml') }}
-          restore-keys: |
-            ${{ runner.os }}-cargo-
+          cache-workspaces: rust
 
       - name: Install taplo
         run: cargo install taplo-cli --version 0.10.0 --locked  # v0.10.0
 
       - name: Install cargo-deny
-        run: cargo install cargo-deny --version 0.19.4 --locked  # v0.19.4
+        run: cargo install cargo-deny --version 0.22.3 --locked  # 0.22.3
 
       - name: Install cargo-machete
-        run: cargo install cargo-machete --version 0.9.2 --locked  # v0.9.2
+        run: cargo install cargo-machete --version 0.10.1 --locked  # v0.10.1
 
       - name: Install Nightly Toolchain (fmt)
         run: rustup toolchain install "$FMT_TOOLCHAIN" --profile minimal --component rustfmt --no-self-update
@@ -62,9 +53,9 @@ jobs:
           --manifest-path rust/Cargo.toml
           --locked
           --all-features
+          --config .cargo-deny.toml
           check
           --hide-inclusion-graph
-          -c .cargo-deny.toml
           --show-stats
           -D warnings
 
@@ -82,6 +73,12 @@ jobs:
         id: machete
         continue-on-error: true
         run: cargo machete rust/
+
+      # Same version as in .pre-commit-config.yaml.
+      - name: Lint Markdown
+        id: markdownlint
+        continue-on-error: true
+        run: git ls-files -z '*.md' | xargs -0 npx --yes markdownlint-cli@0.50.1
 
       - name: Check Nix Inputs Match Submodules
         id: submodules
@@ -127,6 +124,7 @@ jobs:
           check "taplo fmt"     "${{ steps.taplo-fmt.outcome }}"
           check "taplo lint"    "${{ steps.taplo-lint.outcome }}"
           check "cargo-machete" "${{ steps.machete.outcome }}"
+          check "markdownlint"  "${{ steps.markdownlint.outcome }}"
           check "submodules"    "${{ steps.submodules.outcome }}"
           check "rapidsnark"    "${{ steps.rapidsnark.outcome }}"
 
