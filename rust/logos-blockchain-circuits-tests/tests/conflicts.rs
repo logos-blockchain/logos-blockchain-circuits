@@ -11,9 +11,9 @@ mod tests {
         // get_size_of_witness, ...) under identical symbol names. When two
         // crates are linked into the same binary, the linker silently keeps one
         // definition of each symbol, so one circuit ends up using the
-        // other's size constants — corrupting dat parsing and causing a SIGSEGV.
-        // This test reproduces the conflict by calling generate_witness on both
-        // circuits in the same binary.
+        // other's size constants — corrupting dat parsing and causing a
+        // SIGSEGV. This test reproduces the conflict by calling
+        // generate_witness on both circuits in the same binary.
         let _pol_witness = lbc_pol_sys::generate_witness(&pol_witness_input);
 
         let inputs_json_raw = lbc_poq_sys::native::SAMPLE_INPUTS.to_owned();
@@ -26,15 +26,15 @@ mod tests {
     fn test_concurrent_poq_calls() {
         let inputs_json_raw = lbc_poq_sys::native::SAMPLE_INPUTS.to_owned();
 
-        let handles: Vec<_> = (0..4)
-            .map(|_| {
-                let json = inputs_json_raw.clone();
-                std::thread::spawn(move || {
-                    let input = PoqWitnessInput::new(json).unwrap();
-                    lbc_poq_sys::generate_witness(&input)
-                })
+        let handles: Vec<_> = std::iter::repeat_with(|| {
+            let json = inputs_json_raw.clone();
+            std::thread::spawn(move || {
+                let input = PoqWitnessInput::new(json).unwrap();
+                lbc_poq_sys::generate_witness(&input)
             })
-            .collect();
+        })
+        .take(4)
+        .collect();
 
         for h in handles {
             assert!(h.join().unwrap().is_ok());

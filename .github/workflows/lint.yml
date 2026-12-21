@@ -13,6 +13,9 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    env:
+      # Nightly toolchain for rustfmt only. The same version must be used in the `.pre-commit-config.yaml` file.
+      FMT_TOOLCHAIN: nightly-2026-09-26
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,14 +46,13 @@ jobs:
       - name: Install cargo-machete
         run: cargo install cargo-machete --version 0.9.2 --locked  # v0.9.2
 
-      # Nightly toolchain for rustfmt only, version from [fmt] in rust-toolchain.toml.
       - name: Install Nightly Toolchain (fmt)
-        run: ./hooks/fmt.sh --install
+        run: rustup toolchain install "$FMT_TOOLCHAIN" --profile minimal --component rustfmt --no-self-update
 
       - name: Check Rust formatting
         id: fmt
         continue-on-error: true
-        run: ./hooks/fmt.sh -- --check
+        run: cargo +"$FMT_TOOLCHAIN" fmt --manifest-path rust/Cargo.toml --all --check
 
       - name: Audit dependencies
         id: deny

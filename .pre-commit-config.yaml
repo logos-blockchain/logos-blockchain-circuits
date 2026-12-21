@@ -3,7 +3,8 @@ repos:
     rev: eeee35a89e69d5772bdee97db1a6a898467b686e # 1.0
     hooks:
       - id: fmt
-        entry: ./hooks/fmt.sh
+        # The same nightly version must be used in the `.github/workflows/lint.yml` file.
+        entry: cargo +nightly-2026-09-26 fmt --manifest-path rust/Cargo.toml --all
         pass_filenames: false
       - id: clippy
         name: cargo clippy
@@ -55,6 +56,6 @@ repos:
         require_serial: true
       - id: cargo-hack-check
         language: script
-        name: cargo hack check
+        name: cargo hack clippy
         entry: ./hooks/cargo_hack.sh
         stages: [manual]

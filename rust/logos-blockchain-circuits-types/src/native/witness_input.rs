@@ -35,7 +35,7 @@ pub struct WitnessInputFfiGuard<'dat> {
 }
 
 impl<'dat> WitnessInputFfiGuard<'dat> {
-    fn new(inner: &'dat WitnessInput) -> Self {
+    fn new(inner: &'dat WitnessInput<'_>) -> Self {
         let dat = ffi::ConstBytes {
             data: inner.dat.as_ptr(),
             size: inner.dat.len(),

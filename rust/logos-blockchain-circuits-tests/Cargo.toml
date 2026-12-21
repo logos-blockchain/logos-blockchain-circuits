@@ -8,3 +8,6 @@ version.workspace = true
 [dev-dependencies]
 lbc-pol-sys = { features = ["test-inputs"], workspace = true }
 lbc-poq-sys = { features = ["test-inputs"], workspace = true }
+
+[lints]
+workspace = true
