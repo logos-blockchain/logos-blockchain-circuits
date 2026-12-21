@@ -8,6 +8,7 @@ no-default-features = true
 [advisories]
 ignore                  = []
 unmaintained            = "all"
+unsound                 = "all"
 unused-ignored-advisory = "deny"
 yanked                  = "deny"
 
