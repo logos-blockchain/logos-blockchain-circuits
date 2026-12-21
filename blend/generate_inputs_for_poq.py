@@ -381,7 +381,7 @@ if role_selector != 0:
 
 import json
 
-with open("input.json","w") as f:
+with open("poq_input.json","w") as f:
     json.dump(inp, f, indent=2)
 
-print("Wrote input.json")
+print("Wrote poq_input.json")

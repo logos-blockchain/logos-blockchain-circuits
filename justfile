@@ -20,12 +20,12 @@ check-circom:
 prettify:
     nix shell nixpkgs#clang-tools -c clang-format -i src/**.cpp src/**.hpp
 
-# Run an input generator script.
-# Output is written relative to the script's directory.
-# Example: just gen-inputs blend/generate_inputs_for_poq.py 10 10 10 1
-#   -> blend/input.json
-gen-inputs script +args='':
-    cd "$(dirname '{{script}}')" && python3 "$(basename '{{script}}')" {{args}}
+# Without parameters, prints the ones that the circuit needs.
+# Example: just generate-input poq 10 10 10 1
+#   -> blend/poq_input.json
+# Generate a random input for a circuit, which its test recipe reads.
+generate-input circuit *args:
+    cd {{ if circuit == "poq" { "blend" } else { "mantle" } }} && python3 generate_inputs_for_{{circuit}}.py {{args}}
 
 # Build the PoL circuit and its C++ witness generator, equivalent to the CI build.
 pol: check-circom
@@ -42,7 +42,7 @@ pol: check-circom
 
 # Run a simple smoke test of the PoL witness generator.
 test-pol: pol
-    g++ -std=c++11 -O3 -I mantle/pol_cpp mantle/pol_cpp/test_pol.cpp -L mantle/pol_cpp -lwitness_pol -lgmp -o mantle/pol_cpp/test_pol
+    g++ -std=c++11 -O3 -I mantle/pol_cpp mantle/pol_cpp/test_pol.cpp -L mantle/pol_cpp -lpol -lgmp -o mantle/pol_cpp/test_pol
     cd mantle/pol_cpp && ./test_pol
 
 # Build the PoQ circuit and its C++ witness generator, equivalent to the CI build.
@@ -60,7 +60,7 @@ poq: check-circom
 
 # Run a simple smoke test of the PoQ witness generator.
 test-poq: poq
-    g++ -std=c++11 -O3 -I blend/poq_cpp blend/poq_cpp/test_ffi.cpp -L blend/poq_cpp -lwitness_poq -lgmp -o blend/poq_cpp/test_ffi
+    g++ -std=c++11 -O3 -I blend/poq_cpp blend/poq_cpp/test_ffi.cpp -L blend/poq_cpp -lpoq -lgmp -o blend/poq_cpp/test_ffi
     cd blend/poq_cpp && ./test_ffi
 
 # Build the transfer circuit and its C++ witness generator, equivalent to the CI build.
@@ -78,7 +78,7 @@ transfer: check-circom
 
 # Run a simple smoke test of the transfer witness generator.
 test-transfer: transfer
-    g++ -std=c++11 -O3 -I mantle/transfer_cpp mantle/transfer_cpp/test_transfer.cpp -L mantle/transfer_cpp -lwitness_transfer -lgmp -o mantle/transfer_cpp/test_transfer
+    g++ -std=c++11 -O3 -I mantle/transfer_cpp mantle/transfer_cpp/test_transfer.cpp -L mantle/transfer_cpp -ltransfer -lgmp -o mantle/transfer_cpp/test_transfer
     cd mantle/transfer_cpp && ./test_transfer
 
 # Build a circuit's witness generator and check `<circuit>_generate_witness` for leaks with valgrind.
